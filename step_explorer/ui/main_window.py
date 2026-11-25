@@ -1408,7 +1408,8 @@ class MainWindow(QMainWindow):
         self.show_all_bodies_button.clicked.connect(self.object_tree.show_all)
         objects_actions.addWidget(self.show_all_bodies_button)
         objects_layout.addLayout(objects_actions)
-        objects_layout.addWidget(self.object_tree)
+        objects_layout.addWidget(self.object_tree, 1)
+        self.object_tree.setMinimumHeight(30)
         self.objects_group.hide()
         self.left_panel = QSplitter(Qt.Orientation.Vertical)
         self.left_panel.addWidget(self.objects_group)
@@ -1424,7 +1425,6 @@ class MainWindow(QMainWindow):
         entity_list_layout.addWidget(self.tree)
         self.left_panel.addWidget(entity_list_panel)
         self.left_panel.setChildrenCollapsible(False)
-        self.left_panel.setStretchFactor(1, 1)
         self.left_panel.setSizes([160, 620])
         self.main_splitter = QSplitter(Qt.Orientation.Horizontal)
         self.main_splitter.addWidget(self.left_panel)
@@ -2388,14 +2388,13 @@ class MainWindow(QMainWindow):
         self.object_tree.set_document(self.document)
         body_count = len(self.object_tree.bodies)
         single_body = body_count == 1
+        sizes = self.left_panel.sizes()
+        top = 84 if single_body else 200
+        self.left_panel.setSizes([min(top, sum(sizes) - 1), max(1, sum(sizes) - top)])
         self.objects_group.setTitle("" if single_body else "Bodies")
         self.show_all_bodies_button.setVisible(not single_body)
         self.object_tree.setMaximumHeight(26 if single_body else 16777215)
-        self.objects_group.setMaximumHeight(106 if single_body else 250)
         self.objects_group.setVisible(bool(body_count))
-        if body_count > 1 and self.left_panel.sizes()[0] < 100:
-            sizes = self.left_panel.sizes()
-            self.left_panel.setSizes([160, max(1, sum(sizes) - 160)])
         self.viewport.fit_next_snapshot()
         self.control_net_densities.clear()
         self.playback_order = 0
