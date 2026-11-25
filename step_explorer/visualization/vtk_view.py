@@ -197,6 +197,7 @@ class VtkView(QWidget):
         self._active_label_time = 0
         self._model_check_tooltip = ""
         self._model_check_actor = None
+        self._navigation_hint_actor = None
         self._issue_edge_id: int | None = None
         self._issue_edge_actor = None
         self._issue_face_properties = []
@@ -246,6 +247,16 @@ class VtkView(QWidget):
         text_style.SetVerticalJustificationToBottom()
         self._model_check_actor.SetVisibility(False)
         self.renderer.AddViewProp(self._model_check_actor)
+        self._navigation_hint_actor = vtk.vtkTextActor()
+        self._navigation_hint_actor.SetTextScaleModeToNone()
+        self._navigation_hint_actor.GetPositionCoordinate().SetCoordinateSystemToNormalizedViewport()
+        self._navigation_hint_actor.SetPosition(0.018, 0.975)
+        hint_style = self._navigation_hint_actor.GetTextProperty()
+        hint_style.SetColor(0.45, 0.45, 0.45)
+        hint_style.SetFontSize(11)
+        hint_style.SetVerticalJustificationToTop()
+        self._navigation_hint_actor.SetInput("MMB : rotate  ·  shift+MMB : panning")
+        self.renderer.AddViewProp(self._navigation_hint_actor)
         self._xyz_origin_axes = vtk.vtkAxesActor()
         self._xyz_origin_axes.SetTotalLength(1.0, 1.0, 1.0)
         self._xyz_origin_axes.GetZAxisShaftProperty().SetColor(0.0, 1.0, 1.0)

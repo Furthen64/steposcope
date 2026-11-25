@@ -539,15 +539,11 @@ class MainWindow(QMainWindow):
         self.hotkey_hide_timer.setSingleShot(True)
         self.hotkey_hide_timer.timeout.connect(self._fade_hotkey_help)
         self.shape_expectation_label = QLabel()
-        self.shape_expectation_label.setParent(
-            self.viewport.widget if hasattr(self.viewport, "widget") else self.viewport
-        )
         self.shape_expectation_label.setStyleSheet(
-            "QLabel { background: rgba(25, 29, 35, 225); color: #f2f4f8; "
-            "border: 1px solid #68717c; border-radius: 4px; padding: 3px 7px; "
-            "font-size: 10px; font-weight: normal; }"
+            "QLabel { color: #b8bdc9; font-size: 10px; font-weight: normal; "
+            "padding: 2px 5px; }"
         )
-        self.shape_expectation_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.shape_expectation_label.setWordWrap(True)
         self.shape_expectation_label.hide()
         self._build_file_menu()
         self._build_ui()
@@ -1401,6 +1397,10 @@ class MainWindow(QMainWindow):
         self.objects_group = QGroupBox("Bodies")
         objects_layout = QVBoxLayout(self.objects_group)
         objects_layout.setContentsMargins(5, 5, 5, 5)
+        objects_layout.addWidget(self.shape_expectation_label)
+        objects_header_label = QLabel("Objects:")
+        objects_header_label.setStyleSheet("color: #b8bdc9; font-size: 10px; font-weight: bold;")
+        objects_layout.addWidget(objects_header_label)
         objects_actions = QHBoxLayout()
         objects_actions.addStretch(1)
         self.show_all_bodies_button = QPushButton("Show all")
@@ -1424,6 +1424,7 @@ class MainWindow(QMainWindow):
         entity_list_layout.addWidget(self.tree)
         self.left_panel.addWidget(entity_list_panel)
         self.left_panel.setChildrenCollapsible(False)
+        self.left_panel.setStretchFactor(1, 1)
         self.left_panel.setSizes([160, 620])
         self.main_splitter = QSplitter(Qt.Orientation.Horizontal)
         self.main_splitter.addWidget(self.left_panel)
@@ -1802,12 +1803,6 @@ class MainWindow(QMainWindow):
         if canvas is None:
             return
         margin = 14
-        if self.shape_expectation_label.parentWidget() is canvas and self.shape_expectation_label.isVisible():
-            self.shape_expectation_label.adjustSize()
-            self.shape_expectation_label.move(
-                max(margin, (canvas.width() - self.shape_expectation_label.width()) // 2), margin
-            )
-            self.shape_expectation_label.raise_()
         if self.preview_warning_button.parentWidget() is canvas and self.preview_warning_button.isVisible():
             self.preview_warning_button.setMaximumWidth(max(1, canvas.width() - 2 * margin))
             self.preview_warning_button.adjustSize()
@@ -2396,7 +2391,7 @@ class MainWindow(QMainWindow):
         self.objects_group.setTitle("" if single_body else "Bodies")
         self.show_all_bodies_button.setVisible(not single_body)
         self.object_tree.setMaximumHeight(26 if single_body else 16777215)
-        self.objects_group.setMaximumHeight(42 if single_body else 16777215)
+        self.objects_group.setMaximumHeight(106 if single_body else 250)
         self.objects_group.setVisible(bool(body_count))
         if body_count > 1 and self.left_panel.sizes()[0] < 100:
             sizes = self.left_panel.sizes()
